@@ -424,6 +424,25 @@ class TopLevel(unittest.TestCase):
         self.assertEqual(version.returncode, 0, version.stderr)
         self.assertTrue(version.stdout.startswith("phone-harness "))
 
+    def test_launcher_blocks_parsed_update_but_standard_cli_keeps_it(self):
+        with mock.patch("phone_harness.update.cmd_update", return_value=0) as update:
+            for args in (
+                ["update"],
+                ["--session", "test-session", "update"],
+                ["--session=test-session", "update"],
+                ["--doctor", "android", "update"],
+            ):
+                with self.subTest(args=args), mock.patch.dict(os.environ), _stderr(io.StringIO()) as err:
+                    with self.assertRaises(SystemExit) as caught:
+                        run_main(args, allow_update=False)
+                    self.assertEqual(caught.exception.code, 2)
+                    self.assertIn("Update the fork checkout with Git", err.getvalue())
+            update.assert_not_called()
+            with self.assertRaises(SystemExit) as caught:
+                run_main(["update"])
+            self.assertEqual(caught.exception.code, 0)
+            update.assert_called_once_with([])
+
     def test_no_args_on_a_tty_prints_usage_to_stderr_and_exits_2(self):
         err = io.StringIO()
         with mock.patch("sys.stdin", Tty()), mock.patch("sys.stderr", err):

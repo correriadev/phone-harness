@@ -53,6 +53,27 @@ coding agent.
 
 ## Setup
 
+### Run this fork from source
+
+Use the [fork's agent skill](skills/phone-harness/SKILL.md) for mobile testing
+and evidence collection. From the checkout root, create and activate a Python
+3.12 virtual environment, then run these commands with that environment's Python.
+
+```bash
+python -m pip install .
+python skills/phone-harness/scripts/run_phone_harness.py -- skill
+```
+
+The launcher loads the selected checkout, disables telemetry and update
+checks, and defaults to a per-user helper workspace. Set `PH_AGENT_WORKSPACE`
+to store helpers for a specific project. For a skill copied into an agent's
+skill directory, pass `--checkout /path/to/phone-harness` or set
+`PHONE_HARNESS_CHECKOUT` to the checkout root. Put launcher options before
+`--` and Phone Harness commands, including `doctor android`, after it.
+Advance the checkout through Git from `correriadev/phone-harness`.
+
+### Original project setup
+
 For the CLI, send this setup prompt to your agent (Claude Code, Codex, Grok Bot, and more):
 
 ```text

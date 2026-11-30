@@ -124,6 +124,12 @@ class AgentWorkspace(unittest.TestCase):
             dest = resolved_agent_workspace()
         self.assertEqual(dest, ROOT / "agent-workspace")
 
+    def test_launcher_mode_uses_a_per_user_workspace_from_a_git_checkout(self):
+        with mock.patch.dict(os.environ), mock.patch("phone_harness.workspace.Path.home", return_value=self.home):
+            os.environ.pop("PH_AGENT_WORKSPACE", None)
+            self.assertEqual(resolved_agent_workspace(use_checkout=False),
+                             self.home / ".phone-harness" / "agent-workspace")
+
     def test_a_prefix_without_git_resolves_outside_it(self):
         prefix = Path(self.tmp.name) / "tool" / "lib" / "python3.12"
         prefix.mkdir(parents=True)
