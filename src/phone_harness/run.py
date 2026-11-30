@@ -222,7 +222,7 @@ def _exit_code(code):
     return 1
 
 
-def main():
+def main(*, allow_update=True):
     global _helper_call_count
     args = sys.argv[1:]
     # Once a day, on a terminal. Never delays or fails the command.
@@ -251,7 +251,7 @@ def main():
     sys.stderr = stderr_tail
     sys.stdout = stdout_tail
     try:
-        _run(args)
+        _run(args, allow_update=allow_update)
     except SystemExit as exc:
         code = _exit_code(exc.code)
         telemetry.capture_cli_event(
@@ -465,7 +465,7 @@ def _exec_script():
     exec(code, _script_globals())
 
 
-def _run(args):
+def _run(args, *, allow_update=True):
     args = _take_session(list(args))
     if any(tok in {"-V", "--version"} for tok in args):
         print(_version_text())
@@ -497,6 +497,8 @@ def _run(args):
         _write_utf8(_skill_text())
         return
     if ns.command == "update":
+        if not allow_update:
+            parser.error("Update the fork checkout with Git from correriadev/phone-harness.")
         from .update import cmd_update
         sys.exit(cmd_update([]))
     if ns.command in _OWNED:

@@ -60,18 +60,17 @@ def _user_agent_workspace():
     return root / "phone-harness" / "agent-workspace"
 
 
-def resolved_agent_workspace():
+def resolved_agent_workspace(*, use_checkout=True):
     """Where agent helpers live.
 
     ``PH_AGENT_WORKSPACE`` if set (an empty value is honoured; the default
-    applies only when the variable is unset). Otherwise the checkout's
-    ``agent-workspace/`` when this package is running from one, otherwise
-    the per-user directory from ``_user_agent_workspace``.
+    applies only when the variable is unset). Otherwise use the checkout's
+    ``agent-workspace/`` when present and enabled, or the per-user directory.
     """
     if "PH_AGENT_WORKSPACE" in os.environ:
         return Path(os.environ["PH_AGENT_WORKSPACE"])
     root = repo_root()
-    if _is_git_checkout(root) and (root / "agent-workspace").is_dir():
+    if use_checkout and _is_git_checkout(root) and (root / "agent-workspace").is_dir():
         return root / "agent-workspace"
     return _user_agent_workspace()
 
